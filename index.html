@@ -635,6 +635,7 @@ html.lenis,html.lenis body{height:auto}
 @keyframes sheen{0%,100%{transform:translateX(-35%)}50%{transform:translateX(35%)}}
 .idc-top{display:flex;align-items:center;gap:16px;padding-bottom:20px;border-bottom:1px dashed rgba(255,255,255,.16)}
 .idc-seal{flex:none;width:68px;height:68px}
+.idc-photo{border-radius:50%;object-fit:cover;border:2px solid #0f0a0c;box-shadow:0 0 0 2.5px var(--acc),0 0 26px rgba(232,71,95,.45);background:#1d1216}
 .idc-top b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em}
 .idc-top span{display:block;font-size:14px;color:var(--mut)}
 .idc-top .idc-k{font:500 11px var(--mono);color:var(--acc);margin-bottom:4px}
@@ -879,7 +880,7 @@ html{overflow-x:hidden;overflow-x:clip}
     <div class="ab-grid">
       <div class="idc-w rv"><div class="idc" id="idc">
         <div class="idc-sheen" aria-hidden="true"></div>
-        <div class="idc-top"><svg class="idc-seal" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="98" fill="#fff"/><circle cx="100" cy="100" r="50" fill="none" stroke="#0a0507" stroke-width="2"/><text x="100" y="118" text-anchor="middle" font-family="Mrs Saint Delafield,cursive" font-size="64" fill="#0a0507">bs</text></svg>
+        <div class="idc-top"><img class="idc-seal idc-photo" src="me.jpg" width="68" height="68" alt="" decoding="async">
           <div><span class="idc-k">Developer ID · 2026</span><b>Boburmirzo Sobirjanov</b><span>Software engineer · Python backend</span></div></div>
         <dl class="idc-dl">
           <div><dt>Based in</dt><dd>Tashkent, Uzbekistan · <time id="clock2">UTC+5</time></dd></div>
@@ -1248,6 +1249,7 @@ if(reduce) $$('svg').forEach(s=>s.pauseAnimations&&s.pauseAnimations());
 /* hero graph: a living backend network in Obsidian's graph style */
 {
 const cv=$('#graph'),ctx=cv.getContext('2d'),box=$('#graphBox'),tip=$('#gTip');
+const ME=new Image();ME.src='me.jpg';/* my photo for the centre node */
 /* types: 0 hub, 1 project, 2 tech, 3 note, 4 concept, 5 area, 6 orphan */
 const PJ={
   'TenderIQ':{tech:['FastAPI','PostgreSQL','Redis','Celery','Aiogram 3','scikit-learn','Docker'],notes:{overview:0,architecture:0,scrapers:'Celery','ml-models':'scikit-learn','telegram-bot':'Aiogram 3',progress:0}},
@@ -1280,7 +1282,7 @@ Object.entries(PJ).forEach(([p,d])=>{const pi=add(p,p,1);link(hub,pi,125,.03);
 Object.entries(AREAS).forEach(([a,l])=>l.forEach(t=>link(ix[a],node(t,2),105,.012)));
 REL.forEach(([a,b])=>link(node(a,2),node(b,2),90,.015));
 ORPH.forEach(o=>{const i=add('o/'+o,o,6);const a=Math.random()*6.283;N[i].x=Math.cos(a)*320;N[i].y=Math.sin(a)*180});
-N.forEach(n=>n.r=n.t===0?11:Math.max(n.t===1?6.5:2.6,2.4+Math.sqrt(n.deg)*1.4));
+N.forEach(n=>n.r=n.t===0?21:Math.max(n.t===1?6.5:2.6,2.4+Math.sqrt(n.deg)*1.4));
 /* grow-in order: breadth-first from the hub */
 {N[hub].depth=0;const q=[hub];while(q.length){const i=q.shift();N[i].nb.forEach(j=>{if(N[j].depth>N[i].depth+1){N[j].depth=N[i].depth+1;q.push(j)}})}}
 const T0=performance.now()+(document.documentElement.classList.contains('anim')?1150:0);
@@ -1295,6 +1297,7 @@ function step(t,live){
   for(let i=0;i<N.length;i++){const A=N[i];for(let j=i+1;j<N.length;j++){const B=N[j];let dx=A.x-B.x,dy=A.y-B.y,d2=dx*dx+dy*dy+.01;if(d2>90000)continue;const f=(A.t===1&&B.t===1?3600:1300)/d2,d=Math.sqrt(d2);dx/=d;dy/=d;A.vx+=dx*f;A.vy+=dy*f;B.vx-=dx*f;B.vy-=dy*f}}
   for(const e of E){const A=N[e.a],B=N[e.b];let dx=B.x-A.x,dy=B.y-A.y;const d=Math.hypot(dx,dy)||1,f=(d-e.len)*e.k;dx/=d;dy/=d;const wa=A.t===0?.15:1,wb=B.t===0?.15:1;A.vx+=dx*f*wa;A.vy+=dy*f*wa;B.vx-=dx*f*wb;B.vy-=dy*f*wb}
   for(let q=0;q<N.length;q++){const n=N[q];n.vx-=n.x*.0026;n.vy-=n.y*.0042;if(n.t===0){n.vx-=n.x*.04;n.vy-=n.y*.04}
+    else{/* keep a little space around the photo in the centre */const hb=N[hub],dx=n.x-hb.x,dy=n.y-hb.y,d=Math.hypot(dx,dy)||1,R0=Math.max(80,30/Math.max(K,.2));if(d<R0){const f=(R0-d)*.03;n.vx+=dx/d*f;n.vy+=dy/d*f}}
     if(q===hover){n.vx*=.4;n.vy*=.4}else if(live){n.vx+=Math.cos(t*.00035+n.ph)*.006;n.vy+=Math.sin(t*.0004+n.ph)*.006;
       if(mouse&&drag==null&&n.t!==0){const [sx,sy]=S(n),dx=sx-mouse[0],dy=sy-mouse[1],d=Math.hypot(dx,dy);if(d<110&&d>.1){const f=1.5*(1-d/110)**2/Math.max(.4,K);n.vx+=dx/d*f;n.vy+=dy/d*f}}}
     n.vx*=.85;n.vy*=.85;const sp=Math.hypot(n.vx,n.vy);if(sp>10){n.vx*=10/sp;n.vy*=10/sp}
@@ -1335,13 +1338,18 @@ function draw(t,dt){
     ctx.strokeStyle=gr;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(hx,hy);ctx.stroke();
     ctx.globalAlpha=fade;ctx.fillStyle='#ffe3e9';ctx.shadowColor=ACC;ctx.shadowBlur=10;ctx.beginPath();ctx.arc(hx,hy,1.9,0,6.283);ctx.fill();ctx.shadowBlur=0;ctx.globalAlpha=1}
   /* nodes */
-  N.forEach((n,i)=>{const s=sc[i];if(s<=0)return;const [x,y]=P[i],r=n.r*Math.max(.8,Math.min(1.25,K))*(1+.25*n.hl)*s;
+  const dn=(n,i)=>{const s=sc[i];if(s<=0)return;const [x,y]=P[i],r=n.r*Math.max(.8,Math.min(1.25,K))*(1+.25*n.hl)*s;
     if(n.pulse>0){const pr=1-n.pulse;ctx.strokeStyle=`rgba(255,170,188,${(n.pulse*n.pulse*.5).toFixed(3)})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(x,y,r+(1-(1-pr)*(1-pr))*15,0,6.283);ctx.stroke()}
     const c=mix(RGB[n.t],AR,n.hl);ctx.globalAlpha=n.al*Math.min(1,s);ctx.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;
+    if(n.t===0&&ME.naturalWidth){/* centre node: my photo inside a glowing pink ring */
+      ctx.shadowColor='rgba(232,71,95,.75)';ctx.shadowBlur=18+12*n.hl;ctx.fillStyle=ACC;ctx.beginPath();ctx.arc(x,y,r+2.5,0,6.283);ctx.fill();ctx.shadowBlur=0;
+      ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.clip();ctx.imageSmoothingQuality='high';ctx.drawImage(ME,x-r,y-r,2*r,2*r);ctx.restore();return}
     if(n.t===0||n.hl>.05){ctx.shadowColor=n.hl>.05?`rgba(232,71,95,${n.hl.toFixed(3)})`:'rgba(255,255,255,.6)';ctx.shadowBlur=n.t===0?16:22*n.hl}
-    ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();ctx.shadowBlur=0});
+    ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();ctx.shadowBlur=0};
+  N.forEach((n,i)=>{if(i!==hub)dn(n,i)});dn(N[hub],hub);/* the photo is drawn last, so nothing covers it */
   /* labels: priority order, no overlaps; projects always, the rest only when their cluster is lit */
   ctx.textAlign='center';ctx.textBaseline='top';const boxes=[],cand=[];
+  {const hr=N[hub].r*Math.max(.8,Math.min(1.25,K))*(1+.25*N[hub].hl)+4;boxes.push([P[hub][0]-hr,P[hub][1]-hr,2*hr,2*hr])}/* no labels on top of the photo */
   N.forEach((n,i)=>{if(!n.label)return;const s=Math.min(1,sc[i]);if(s<=0)return;const lit=n.lt;
     let a=n.t===1?(1-G*(1-lit)*.45):n.t===5?.8*(1-G*(1-lit)*.6):lit*G;a*=s;if(a<.06)return;
     cand.push({i,a,pr:(i===f?0:n.t===1?1:lit>.5?2:3)})});
